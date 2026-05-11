@@ -1,0 +1,20 @@
+-- V8__convert_enums_to_varchar.sql
+
+ALTER TABLE users ALTER COLUMN role DROP DEFAULT;
+ALTER TABLE appointments ALTER COLUMN status DROP DEFAULT;
+ALTER TABLE schedule_blocks ALTER COLUMN block_type DROP DEFAULT;
+
+ALTER TABLE users
+    ALTER COLUMN role TYPE VARCHAR(20) USING role::VARCHAR;
+ALTER TABLE appointments
+    ALTER COLUMN status TYPE VARCHAR(20) USING status::VARCHAR;
+ALTER TABLE schedule_blocks
+    ALTER COLUMN block_type TYPE VARCHAR(20) USING block_type::VARCHAR;
+
+ALTER TABLE users ALTER COLUMN role SET DEFAULT 'OWNER';
+ALTER TABLE appointments ALTER COLUMN status SET DEFAULT 'CONFIRMED';
+ALTER TABLE schedule_blocks ALTER COLUMN block_type SET DEFAULT 'OTHER';
+
+DROP TYPE IF EXISTS user_role CASCADE;
+DROP TYPE IF EXISTS appointment_status CASCADE;
+DROP TYPE IF EXISTS block_type CASCADE;
