@@ -22,10 +22,13 @@ app:
     base-url: http://localhost:5173/booking/cancel
 
   cors:
-    allowed-origins: http://localhost:5173
+    allowed-origins: http://localhost:5173,http://192.168.1.67:5173
 
 logging:
   level:
-    com.fastmark: DEBUG
-    org.springframework.security: DEBUG
-    org.hibernate.SQL: DEBUG
+    com.fastmark:  WARN
+    org.springframework.security: WARN
+    org.hibernate.SQL:  WARN
+server:
+  address: 0.0.0.0
+  port: 8080

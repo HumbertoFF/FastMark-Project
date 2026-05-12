@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import api from '../../services/api'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faSpinner, faCalendarXmark, faCheck, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
+import ConfirmModal from '../../components/ui/ConfirmModal'
 
 export default function CancelBookingPage() {
   const { hash } = useParams()
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   const { data: appointment, isLoading, isError } = useQuery({
     queryKey: ['cancel', hash],
@@ -96,9 +99,10 @@ export default function CancelBookingPage() {
               Ao cancelar, o horário ficará disponível para outros clientes
             </p>
             <button
-              onClick={() => { if (confirm('Confirma o cancelamento?')) cancelMutation.mutate() }}
+              onClick={() => setConfirmOpen(true)}
               disabled={cancelMutation.isPending}
-              className="w-full bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white rounded-xl py-3 text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+              className="w-full bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white rounded-xl py-3 text-sm font-semibold transition-colors flex items-center justify-center gap-2"
+            >
               {cancelMutation.isPending
                 ? <FontAwesomeIcon icon={faSpinner} className="animate-spin" />
                 : 'Cancelar agendamento'}
@@ -116,6 +120,18 @@ export default function CancelBookingPage() {
           </p>
         )}
       </div>
+
+      <ConfirmModal
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Confirmar cancelamento?"
+        description="Ao cancelar, o horário ficará disponível para outros clientes. Esta ação não pode ser desfeita."
+        confirmLabel="Sim, cancelar"
+        cancelLabel="Voltar"
+        variant="danger"
+        loading={cancelMutation.isPending}
+        onConfirm={() => cancelMutation.mutate()}
+      />
     </div>
   )
 }

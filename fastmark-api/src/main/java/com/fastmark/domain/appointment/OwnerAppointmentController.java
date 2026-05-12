@@ -45,8 +45,8 @@ public class OwnerAppointmentController {
         String status,
         String notes,
         String professionalName,
-        List<String> serviceNames,
-        String cancelHash
+        List<String> serviceNames
+        // cancelHash removido intencionalmente — use GET /owner/appointments/{id}/cancel-link
     ) {
         static AppointmentResponse from(Appointment a) {
             return new AppointmentResponse(
@@ -55,11 +55,16 @@ public class OwnerAppointmentController {
                 a.getDurationMin(), a.getTotalPrice(),
                 a.getStatus().name(), a.getNotes(),
                 a.getProfessional().getName(),
-                a.getServices().stream().map(AppointmentService::getServiceName).toList(),
-                a.getCancelHash()
+                a.getServices().stream().map(AppointmentService::getServiceName).toList()
             );
         }
     }
+
+    /**
+     * Retorna o link de cancelamento de um agendamento específico.
+     * Endpoint separado para evitar expor o cancelHash em listagens gerais.
+     */
+    public record CancelLinkResponse(UUID appointmentId, String cancelHash) {}
 
     public record UpdateStatusRequest(
         @NotNull AppointmentStatus status
@@ -74,7 +79,35 @@ public class OwnerAppointmentController {
         String reason
     ) {}
 
-    // ===== ENDPOINTS =====
+    /**
+     * DTO para retorno de bloqueios de agenda.
+     * Evita serializar a entidade JPA diretamente (lazy-loading, dados desnecessários).
+     */
+    public record ScheduleBlockResponse(
+        UUID id,
+        LocalDate blockDate,
+        LocalTime startTime,
+        LocalTime endTime,
+        String blockType,
+        String reason,
+        UUID professionalId,
+        String professionalName
+    ) {
+        static ScheduleBlockResponse from(ScheduleBlock b) {
+            return new ScheduleBlockResponse(
+                b.getId(),
+                b.getBlockDate(),
+                b.getStartTime(),
+                b.getEndTime(),
+                b.getBlockType().name(),
+                b.getReason(),
+                b.getProfessional() != null ? b.getProfessional().getId() : null,
+                b.getProfessional() != null ? b.getProfessional().getName() : null
+            );
+        }
+    }
+
+    // ===== ENDPOINTS DE AGENDAMENTOS =====
 
     @GetMapping
     public ResponseEntity<List<AppointmentResponse>> listByPeriod(
@@ -109,6 +142,23 @@ public class OwnerAppointmentController {
                 .map(AppointmentResponse::from)
                 .toList()
         );
+    }
+
+    /**
+     * Retorna o link de cancelamento de um agendamento específico.
+     * Separado da listagem para não expor o cancelHash desnecessariamente.
+     */
+    @GetMapping("/{id}/cancel-link")
+    public ResponseEntity<CancelLinkResponse> getCancelLink(@PathVariable UUID id) {
+        UUID tenantId = OwnerContext.currentTenantId();
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> BusinessException.notFound("Agendamento não encontrado"));
+
+        if (!appointment.getTenant().getId().equals(tenantId)) {
+            throw BusinessException.forbidden("Acesso negado");
+        }
+
+        return ResponseEntity.ok(new CancelLinkResponse(appointment.getId(), appointment.getCancelHash()));
     }
 
     @PatchMapping("/{id}/status")
@@ -146,7 +196,7 @@ public class OwnerAppointmentController {
     // ===== BLOQUEIOS DE AGENDA =====
 
     @GetMapping("/blocks")
-    public ResponseEntity<List<ScheduleBlock>> listBlocks(
+    public ResponseEntity<List<ScheduleBlockResponse>> listBlocks(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
 
@@ -154,11 +204,14 @@ public class OwnerAppointmentController {
         return ResponseEntity.ok(
             scheduleBlockRepository
                 .findByTenantIdAndBlockDateBetweenOrderByBlockDateAsc(tenantId, start, end)
+                .stream()
+                .map(ScheduleBlockResponse::from)
+                .toList()
         );
     }
 
     @PostMapping("/blocks")
-    public ResponseEntity<ScheduleBlock> createBlock(@Valid @RequestBody BlockRequest req) {
+    public ResponseEntity<ScheduleBlockResponse> createBlock(@Valid @RequestBody BlockRequest req) {
         Tenant tenant = OwnerContext.currentTenant();
 
         Professional professional = null;
@@ -183,7 +236,7 @@ public class OwnerAppointmentController {
                 .reason(req.reason())
                 .build();
 
-        return ResponseEntity.status(201).body(scheduleBlockRepository.save(block));
+        return ResponseEntity.status(201).body(ScheduleBlockResponse.from(scheduleBlockRepository.save(block)));
     }
 
     @DeleteMapping("/blocks/{id}")

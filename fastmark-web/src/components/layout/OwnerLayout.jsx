@@ -3,13 +3,14 @@ import { useAuth } from '../../contexts/AuthContext'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faBolt, faCalendarDays, faScissors, faUsers,
-  faGear, faChartBar, faRightFromBracket, faBars, faTimes
+  faGear, faChartBar, faRightFromBracket, faBars, faTimes,
+  faGaugeHigh,
 } from '@fortawesome/free-solid-svg-icons'
 import { useState } from 'react'
 import { useTheme } from '../../contexts/ThemeContext'
 
 const navItems = [
-  { to: '/owner', label: 'Dashboard', icon: faChartBar, end: true },
+  { to: '/owner', label: 'Dashboard', icon: faGaugeHigh, end: true },
   { to: '/owner/appointments', label: 'Agendamentos', icon: faCalendarDays },
   { to: '/owner/services', label: 'Serviços', icon: faScissors },
   { to: '/owner/professionals', label: 'Profissionais', icon: faUsers },
@@ -27,8 +28,16 @@ export default function OwnerLayout() {
   const bg = theme?.bgColor || '#030712'
   const text = theme?.textColor || '#ffffff'
 
-  // Detecta se é tema claro
-  const isLight = text === '#111111' || text === '#1F2937' || text?.startsWith('#1') || text?.startsWith('#0')
+  // Detecta tema claro usando luminância percebida (fórmula ITU-R BT.601)
+  // Retorna true se o textColor é escuro (texto escuro = fundo claro)
+  const isLight = (() => {
+    const hex = (text || '#ffffff').replace('#', '')
+    if (hex.length < 6) return false
+    const r = parseInt(hex.slice(0, 2), 16)
+    const g = parseInt(hex.slice(2, 4), 16)
+    const b = parseInt(hex.slice(4, 6), 16)
+    return (r * 299 + g * 587 + b * 114) / 1000 < 128
+  })()
   const handleLogout = () => {
     logout()
     navigate('/login')

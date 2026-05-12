@@ -13,8 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AvailabilityService {
 
     private final AppointmentRepository appointmentRepository;
@@ -69,9 +72,22 @@ public class AvailabilityService {
                 .anyMatch(b -> b.getStartTime() == null && b.getEndTime() == null);
         if (fullDayBlocked) return List.of();
 
-        // 5. Gera os slots disponíveis
-        List<LocalTime> available = new ArrayList<>();
+        // 5. Se for hoje, avança o início para o próximo slot futuro
         LocalTime current = open;
+        if (date.isEqual(LocalDate.now())) {
+            LocalTime now = LocalTime.now();
+            while (!current.isAfter(now)) {
+                current = current.plusMinutes(slotMin);
+            }
+            if (current.plusMinutes(totalDurationMin).isAfter(close)) {
+                log.debug("Sem slots futuros disponíveis para hoje (profissional={}, date={})",
+                        professionalId, date);
+                return List.of();
+            }
+        }
+
+        // 6. Gera os slots disponíveis
+        List<LocalTime> available = new ArrayList<>();
 
         while (!current.plusMinutes(totalDurationMin).isAfter(close)) {
             LocalTime slotEnd = current.plusMinutes(totalDurationMin);

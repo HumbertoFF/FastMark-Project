@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '../../services/api'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus, faPen, faToggleOn, faToggleOff, faTrash, faSpinner, faUser } from '@fortawesome/free-solid-svg-icons'
+import ConfirmModal from '../../components/ui/ConfirmModal'
 
 function ProfessionalModal({ professional, onClose, onSave }) {
   const [form, setForm] = useState(professional || { name: '', bio: '', photoUrl: '' })
@@ -57,6 +58,7 @@ function ProfessionalModal({ professional, onClose, onSave }) {
 export default function OwnerProfessionals() {
   const queryClient = useQueryClient()
   const [modal, setModal] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   const { data: professionals = [], isLoading } = useQuery({
     queryKey: ['owner-professionals'],
@@ -75,7 +77,7 @@ export default function OwnerProfessionals() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => api.delete(`/owner/professionals/${id}`),
-    onSuccess: () => queryClient.invalidateQueries(['owner-professionals']),
+    onSuccess: () => { queryClient.invalidateQueries(['owner-professionals']); setDeleteTarget(null) },
   })
 
   if (isLoading) return (
@@ -124,7 +126,7 @@ export default function OwnerProfessionals() {
                 <FontAwesomeIcon icon={p.active ? faToggleOn : faToggleOff}
                   className={p.active ? 'text-indigo-400' : 'text-gray-500'} />
               </button>
-              <button onClick={() => { if(confirm('Remover profissional?')) deleteMutation.mutate(p.id) }}
+              <button onClick={() => setDeleteTarget(p.id)}
                 className="w-9 bg-gray-800 hover:bg-red-900/50 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-400 transition-colors">
                 <FontAwesomeIcon icon={faTrash} className="text-xs" />
               </button>
@@ -145,6 +147,17 @@ export default function OwnerProfessionals() {
           onSave={(form) => saveMutation.mutateAsync(form)}
         />
       )}
+
+      <ConfirmModal
+        open={deleteTarget !== null}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+        title="Remover profissional?"
+        description="O profissional será removido permanentemente. Agendamentos existentes não são afetados."
+        confirmLabel="Remover"
+        variant="danger"
+        loading={deleteMutation.isPending}
+        onConfirm={() => deleteMutation.mutate(deleteTarget)}
+      />
     </div>
   )
 }

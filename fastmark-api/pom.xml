@@ -118,7 +118,13 @@
             <groupId>io.github.cdimascio</groupId>
             <artifactId>dotenv-java</artifactId>
             <version>3.2.0</version>
-            <scope>compile</scope>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Health check e métricas para deploys (Railway, Render, ECS, etc.) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
     </dependencies>

@@ -44,3 +44,13 @@ app:
 
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+
+# Actuator — expõe apenas health check para deploy/health probes
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never   # não expõe detalhes do banco/disco publicamente

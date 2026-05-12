@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '../../services/api'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus, faPen, faToggleOn, faToggleOff, faTrash, faSpinner } from '@fortawesome/free-solid-svg-icons'
+import ConfirmModal from '../../components/ui/ConfirmModal'
 
 function ServiceModal({ service, onClose, onSave }) {
   const [form, setForm] = useState(service || { name: '', description: '', price: '', durationMin: 30, displayOrder: 0 })
@@ -78,6 +79,7 @@ function ServiceModal({ service, onClose, onSave }) {
 export default function OwnerServices() {
   const queryClient = useQueryClient()
   const [modal, setModal] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null) // id do serviço a deletar
 
   const { data: services = [], isLoading } = useQuery({
     queryKey: ['owner-services'],
@@ -98,7 +100,7 @@ export default function OwnerServices() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => api.delete(`/owner/services/${id}`),
-    onSuccess: () => queryClient.invalidateQueries(['owner-services']),
+    onSuccess: () => { queryClient.invalidateQueries(['owner-services']); setDeleteTarget(null) },
   })
 
   if (isLoading) return (
@@ -145,7 +147,7 @@ export default function OwnerServices() {
                 <FontAwesomeIcon icon={service.active ? faToggleOn : faToggleOff}
                   className={service.active ? 'text-indigo-400' : 'text-gray-500'} />
               </button>
-              <button onClick={() => { if (confirm('Remover serviço?')) deleteMutation.mutate(service.id) }}
+              <button onClick={() => setDeleteTarget(service.id)}
                 className="w-8 h-8 bg-gray-800 hover:bg-red-900/50 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-400 transition-colors">
                 <FontAwesomeIcon icon={faTrash} className="text-xs" />
               </button>
@@ -168,6 +170,17 @@ export default function OwnerServices() {
           onSave={(form) => saveMutation.mutateAsync(form)}
         />
       )}
+
+      <ConfirmModal
+        open={deleteTarget !== null}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+        title="Remover serviço?"
+        description="O serviço será removido permanentemente. Agendamentos existentes não são afetados."
+        confirmLabel="Remover"
+        variant="danger"
+        loading={deleteMutation.isPending}
+        onConfirm={() => deleteMutation.mutate(deleteTarget)}
+      />
     </div>
   )
 }
