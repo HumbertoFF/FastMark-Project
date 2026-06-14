@@ -46,7 +46,8 @@ public class SecurityConfig {
 
                 // ===== ROTAS PÚBLICAS =====
                 .requestMatchers("/auth/login").permitAll()
-                .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
+                .requestMatchers("/auth/password-reset/**").permitAll()
+                .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/api-docs/**", "/v3/api-docs/**").permitAll()
 
                 // Rotas públicas do cliente (por slug do tenant)
                 .requestMatchers(HttpMethod.GET,  "/public/**").permitAll()
@@ -55,6 +56,9 @@ public class SecurityConfig {
                 // Link de cancelamento via hash (sem login)
                 .requestMatchers(HttpMethod.GET,    "/booking/cancel/**").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/booking/cancel/**").permitAll()
+
+                // ===== PERFIL DO USUÁRIO AUTENTICADO =====
+                .requestMatchers("/me/**").authenticated()
 
                 // ===== ROTAS DO DONO DO ESTABELECIMENTO =====
                 .requestMatchers("/owner/**").hasAnyRole("OWNER", "ADMIN")
@@ -86,6 +90,7 @@ public class SecurityConfig {
             registerCorsConfiguration("/**", config);
         }};
     }
+
     @Bean
     public AuthenticationManager authenticationManager(
             UserRepository userRepository,

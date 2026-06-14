@@ -22,11 +22,17 @@ app:
     base-url: http://localhost:5173/booking/cancel
 
   cors:
-    allowed-origins: http://localhost:5173,http://192.168.1.67:5173
+    allowed-origins: http://localhost:5173,http://192.168.1.69:5173
+
+  web:
+    base-url: http://localhost:5173
+
+  password-reset:
+    ttl-hours: 2
 
 logging:
   level:
-    com.fastmark:  WARN
+    com.fastmark:  INFO
     org.springframework.security: WARN
     org.hibernate.SQL:  WARN
 server:

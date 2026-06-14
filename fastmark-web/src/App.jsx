@@ -17,8 +17,11 @@ import OwnerSettings from './pages/owner/OwnerSettings'
 import OwnerReports from './pages/owner/OwnerReports'
 import AdminLayout from './components/layout/AdminLayout'
 import AdminTenants from './pages/admin/AdminTenants'
+import AdminTenantEdit from './pages/admin/AdminTenantEdit'
 import AdminThemes from './pages/admin/AdminThemes'
 import AdminUsers from './pages/admin/AdminUsers'
+import AdminProfile from './pages/admin/AdminProfile'
+import ResetPasswordPage from './pages/public/ResetPasswordPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,6 +47,7 @@ function AppRoutes() {
       } />
       <Route path="/:slug" element={<PublicBookingPage />} />
       <Route path="/booking/cancel/:hash" element={<CancelBookingPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       {/* Rotas do dono */}
       <Route path="/owner" element={
@@ -66,8 +70,10 @@ function AppRoutes() {
         </ProtectedRoute>
       }>
         <Route index element={<AdminTenants />} />
+        <Route path="tenants/:id/edit" element={<AdminTenantEdit />} />
         <Route path="themes" element={<AdminThemes />} />
         <Route path="users" element={<AdminUsers />} />
+        <Route path="profile" element={<AdminProfile />} />
       </Route>
 
       {/* Redirect padrão */}

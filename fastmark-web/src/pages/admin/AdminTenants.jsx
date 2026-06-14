@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '../../services/api'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faPlus, faSpinner, faToggleOn, faToggleOff, faPen, faUser } from '@fortawesome/free-solid-svg-icons'
+import { faPlus, faSpinner, faToggleOn, faToggleOff, faPen } from '@fortawesome/free-solid-svg-icons'
 
 function TenantModal({ onClose, onSave }) {
   const [step, setStep] = useState(1)
@@ -155,11 +156,18 @@ export default function AdminTenants() {
               </div>
               <p className="text-gray-500 text-xs mt-0.5">/{t.slug} · {t.city || 'Sem cidade'}</p>
             </div>
-            <button onClick={() => toggleMutation.mutate({ id: t.id, active: t.active })}
-              className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
-              <FontAwesomeIcon icon={t.active ? faToggleOn : faToggleOff}
-                className={t.active ? 'text-violet-400 text-xl' : 'text-gray-600 text-xl'} />
-            </button>
+            <div className="flex items-center gap-1">
+              <Link to={`/admin/tenants/${t.id}/edit`} title="Editar"
+                className="w-9 h-9 rounded-lg hover:bg-gray-800 text-gray-400 hover:text-violet-400 transition-colors flex items-center justify-center">
+                <FontAwesomeIcon icon={faPen} className="text-sm" />
+              </Link>
+              <button onClick={() => toggleMutation.mutate({ id: t.id, active: t.active })}
+                title={t.active ? 'Desativar' : 'Ativar'}
+                className="w-9 h-9 rounded-lg hover:bg-gray-800 transition-colors flex items-center justify-center">
+                <FontAwesomeIcon icon={t.active ? faToggleOn : faToggleOff}
+                  className={t.active ? 'text-violet-400 text-xl' : 'text-gray-600 text-xl'} />
+              </button>
+            </div>
           </div>
         ))}
       </div>

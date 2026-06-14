@@ -45,6 +45,12 @@ app:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
 
+  web:
+    base-url: ${WEB_BASE_URL:http://localhost:5173}
+
+  password-reset:
+    ttl-hours: ${PASSWORD_RESET_TTL_HOURS:2}
+
 # Actuator — expõe apenas health check para deploy/health probes
 management:
   endpoints:

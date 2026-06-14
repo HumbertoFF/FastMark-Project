@@ -2,7 +2,7 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  faBolt, faBuilding, faPalette, faUsers, faRightFromBracket, faBars, faTimes
+  faBolt, faBuilding, faPalette, faUsers, faRightFromBracket, faBars, faTimes, faUserShield
 } from '@fortawesome/free-solid-svg-icons'
 import { useState } from 'react'
 
@@ -10,6 +10,7 @@ const navItems = [
   { to: '/admin', label: 'Estabelecimentos', icon: faBuilding, end: true },
   { to: '/admin/themes', label: 'Temas', icon: faPalette },
   { to: '/admin/users', label: 'Usuários', icon: faUsers },
+  { to: '/admin/profile', label: 'Meu perfil', icon: faUserShield },
 ]
 
 export default function AdminLayout() {
